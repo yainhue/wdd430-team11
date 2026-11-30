@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-type Service = {
+export type Service = {
   id: string;
   providerName: string;
   title: string;
@@ -112,7 +112,10 @@ export function ServicesBrowser() {
       </div>
 
       {error && (
-        <p role="alert" className="mt-6 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
+        <p
+          role="alert"
+          className="mt-6 rounded-xl bg-rose-50 p-4 text-sm text-rose-700"
+        >
           {error}
         </p>
       )}
