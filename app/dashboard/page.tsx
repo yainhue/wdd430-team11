@@ -48,7 +48,7 @@ async function DashboardContent(dashboardView: DashboardContentProps) {
         <p className="text-sm font-semibold uppercase tracking-wide text-[#123984]">
           {session.user.role === "provider"
             ? "Provider workspace"
-            : "Customer account"}
+            : "Customer dashboard"}
         </p>
         <div className="flex justify-between">
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-slate-900">

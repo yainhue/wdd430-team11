@@ -1,6 +1,5 @@
 import { auth } from "@/auth";
 import { mongoClient } from "@/lib/mongodb";
-import { parseServiceInput } from "@/lib/service-validation";
 import { ObjectId } from "mongodb";
 
 type ServiceDocument = {
@@ -18,8 +17,9 @@ export async function GET(request: Request) {
   const mine = url.searchParams.get("mine") === "true";
   let providerId: ObjectId | undefined;
 
-  //   confirm user is logged in
+  // if the "mine" optional search param is present:
   if (mine) {
+    //   confirm user is logged in
     const session = await auth();
     if (!session?.user) {
       return Response.json(
@@ -132,7 +132,7 @@ export async function GET(request: Request) {
     }
 
     // if user is a customer, return bookings where customerId matches the logged-in customer
-    if (session.user.role === "customer") {
+    else if (session.user.role === "customer") {
       const customerId = new ObjectId(session.user.id);
 
       try {
@@ -232,6 +232,154 @@ export async function GET(request: Request) {
           },
         );
       }
+    }
+
+    // else, if user's role is undefined (probably not logged in), return nothing
+    else {
+      return Response.json(
+        { error: "Please sign in to view your bookings." },
+        { status: 401 },
+      );
+    }
+  }
+  // else, the param is not present
+  else {
+    //   confirm user is logged in
+    const session = await auth();
+    if (!session?.user) {
+      return Response.json(
+        { error: "Please sign in to view all bookings." },
+        { status: 401 },
+      );
+    }
+
+    // return all bookings
+    // return all bookings
+    try {
+      const bookingsCollection = mongoClient.db().collection("bookings");
+
+      const bookings = await bookingsCollection
+        .find({})
+        .sort({
+          createdAt: -1,
+        })
+        .limit(100)
+        .toArray();
+
+      const serviceIds = [
+        ...new Set(bookings.map((booking) => booking.serviceId.toString())),
+      ].map((id) => new ObjectId(id));
+
+      const providerIds = [
+        ...new Set(bookings.map((booking) => booking.providerId.toString())),
+      ].map((id) => new ObjectId(id));
+
+      const customerIds = [
+        ...new Set(bookings.map((booking) => booking.customerId.toString())),
+      ].map((id) => new ObjectId(id));
+
+      const services = serviceIds.length
+        ? await mongoClient
+            .db()
+            .collection<ServiceDocument>("services")
+            .find({
+              _id: {
+                $in: serviceIds,
+              },
+            })
+            .toArray()
+        : [];
+
+      const providers = providerIds.length
+        ? await mongoClient
+            .db()
+            .collection<{ name: string }>("users")
+            .find(
+              {
+                _id: {
+                  $in: providerIds,
+                },
+              },
+              {
+                projection: {
+                  name: 1,
+                },
+              },
+            )
+            .toArray()
+        : [];
+
+      const customers = customerIds.length
+        ? await mongoClient
+            .db()
+            .collection<{ name: string }>("users")
+            .find(
+              {
+                _id: {
+                  $in: customerIds,
+                },
+              },
+              {
+                projection: {
+                  name: 1,
+                },
+              },
+            )
+            .toArray()
+        : [];
+
+      const servicesMap = new Map(
+        services.map((service) => [service._id.toString(), service]),
+      );
+
+      const providerNames = new Map(
+        providers.map((provider) => [provider._id.toString(), provider.name]),
+      );
+
+      const customerNames = new Map(
+        customers.map((customer) => [customer._id.toString(), customer.name]),
+      );
+
+      return Response.json({
+        bookings: bookings.map((booking) => {
+          const service = servicesMap.get(booking.serviceId.toString());
+
+          return {
+            bookingId: booking._id.toString(),
+
+            providerName:
+              providerNames.get(booking.providerId.toString()) ??
+              "Unknown Provider",
+
+            customerName:
+              customerNames.get(booking.customerId.toString()) ??
+              "Unknown Customer",
+
+            requestedDate: booking.requestedDate.toISOString().split("T")[0],
+
+            serviceId: booking.serviceId.toString(),
+
+            title: service?.title ?? "Unknown Service",
+
+            description: service?.description ?? "",
+
+            category: service?.category ?? "",
+
+            status: booking.status,
+          };
+        }),
+      });
+    } catch (error) {
+      console.error("Failed to load bookings.", error);
+
+      return Response.json(
+        {
+          error: "Bookings are temporarily unavailable.",
+        },
+        {
+          status: 500,
+        },
+      );
     }
   }
 }
