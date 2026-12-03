@@ -1,49 +1,59 @@
+import { auth } from "@/auth";
 import { mongoClient } from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
 
 export async function POST(request: Request) {
+  const session = await auth();
+
+  if (!session?.user) {
+    return Response.json({ error: "Please sign in to book a service." }, { status: 401 });
+  }
+
+  if (session.user.role !== "customer") {
+    return Response.json({ error: "Only customers can book services." }, { status: 403 });
+  }
+
+  if (!ObjectId.isValid(session.user.id)) {
+    return Response.json({ error: "Invalid customer account." }, { status: 401 });
+  }
+
   let input: unknown;
 
   try {
     input = await request.json();
   } catch {
-    return Response.json(
-      { error: "Please submit valid booking details." },
-      { status: 400 },
-    );
+    return Response.json({ error: "Please submit valid booking details." }, { status: 400 });
   }
 
-  if (typeof input !== "object" || input === null) {
-    return Response.json(
-      { error: "Please submit valid booking details." },
-      { status: 400 },
-    );
+  if (
+    typeof input !== "object" ||
+    input === null ||
+    !("serviceId" in input) ||
+    typeof input.serviceId !== "string" ||
+    !ObjectId.isValid(input.serviceId)
+  ) {
+    return Response.json({ error: "Please provide a valid service ID." }, { status: 400 });
   }
-
-  const { customerId, providerId, serviceId } = input as {
-    customerId: string;
-    providerId: string;
-    serviceId: string;
-  };
-
-  //  VALIDATION PENDING.
 
   try {
-    const bookings = mongoClient.db().collection("bookings");
-    await bookings.createIndex({
-      customerId: 1,
+    const db = mongoClient.db();
+
+    const service = await db.collection<{
+      providerId: ObjectId;
+      status: string;
+    }>("services").findOne({
+      _id: new ObjectId(input.serviceId),
+      status: "active",
     });
-    await bookings.createIndex({
-      providerId: 1,
-    });
-    await bookings.createIndex({
-      serviceId: 1,
-    });
-    // create booking in the database using all of the IDs provided
-    await bookings.insertOne({
-      customerId: new ObjectId(customerId),
-      providerId: new ObjectId(providerId),
-      serviceId: new ObjectId(serviceId),
+
+    if (!service) {
+      return Response.json({ error: "Service listing not found." }, { status: 404 });
+    }
+
+    await db.collection("bookings").insertOne({
+      customerId: new ObjectId(session.user.id),
+      providerId: service.providerId,
+      serviceId: new ObjectId(input.serviceId),
       requestedDate: new Date(),
       status: "pending",
       createdAt: new Date(),
