@@ -6,15 +6,24 @@ export async function POST(request: Request) {
   const session = await auth();
 
   if (!session?.user) {
-    return Response.json({ error: "Please sign in to book a service." }, { status: 401 });
+    return Response.json(
+      { error: "Please sign in to book a service." },
+      { status: 401 },
+    );
   }
 
   if (session.user.role !== "customer") {
-    return Response.json({ error: "Only customers can book services." }, { status: 403 });
+    return Response.json(
+      { error: "Only customers can book services." },
+      { status: 403 },
+    );
   }
 
   if (!ObjectId.isValid(session.user.id)) {
-    return Response.json({ error: "Invalid customer account." }, { status: 401 });
+    return Response.json(
+      { error: "Invalid customer account." },
+      { status: 401 },
+    );
   }
 
   let input: unknown;
@@ -22,7 +31,10 @@ export async function POST(request: Request) {
   try {
     input = await request.json();
   } catch {
-    return Response.json({ error: "Please submit valid booking details." }, { status: 400 });
+    return Response.json(
+      { error: "Please submit valid booking details." },
+      { status: 400 },
+    );
   }
 
   if (
@@ -32,22 +44,30 @@ export async function POST(request: Request) {
     typeof input.serviceId !== "string" ||
     !ObjectId.isValid(input.serviceId)
   ) {
-    return Response.json({ error: "Please provide a valid service ID." }, { status: 400 });
+    return Response.json(
+      { error: "Please provide a valid service ID." },
+      { status: 400 },
+    );
   }
 
   try {
     const db = mongoClient.db();
 
-    const service = await db.collection<{
-      providerId: ObjectId;
-      status: string;
-    }>("services").findOne({
-      _id: new ObjectId(input.serviceId),
-      status: "active",
-    });
+    const service = await db
+      .collection<{
+        providerId: ObjectId;
+        status: string;
+      }>("services")
+      .findOne({
+        _id: new ObjectId(input.serviceId),
+        status: "active",
+      });
 
     if (!service) {
-      return Response.json({ error: "Service listing not found." }, { status: 404 });
+      return Response.json(
+        { error: "Service listing not found." },
+        { status: 404 },
+      );
     }
 
     await db.collection("bookings").insertOne({
