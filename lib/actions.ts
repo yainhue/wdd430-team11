@@ -95,9 +95,6 @@ export async function cancelBooking(
       ? `https://${process.env.VERCEL_URL}`
       : "http://localhost:3000";
 
-    console.log("ESTA ES LA URL");
-    console.log(`> > > > >    ${host}/api/bookings/${bookingId}/cancel`);
-
     const response = await fetch(`${host}/api/bookings/${bookingId}/cancel`, {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
@@ -128,10 +125,13 @@ export async function findBookingId(
   providerId: string,
   serviceId: string,
 ) {
-  if (!ObjectId.isValid(customerId) || !ObjectId.isValid(providerId) || !ObjectId.isValid(serviceId)) {
+  if (
+    !ObjectId.isValid(customerId) ||
+    !ObjectId.isValid(providerId) ||
+    !ObjectId.isValid(serviceId)
+  ) {
     return undefined;
   }
-
 
   {
     // find the booking id by finding a booking where the three Ids provided are present
