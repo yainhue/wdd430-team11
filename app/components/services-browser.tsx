@@ -133,8 +133,9 @@ export function ServicesBrowser() {
           {visibleServices.map((service) => (
             <li
               key={service.id}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-[#d95a00] hover:shadow-md"
             >
+              <Link href={`/services/${service.id}`} className="block rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-[#d95a00]/30">
               <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#123984]">
                 {service.category}
               </span>
@@ -150,6 +151,7 @@ export function ServicesBrowser() {
                   {service.providerName}
                 </span>
               </p>
+              </Link>
             </li>
           ))}
         </ul>

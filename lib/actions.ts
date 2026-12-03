@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { mongoClient } from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 
 export type State = {
   errors?: {};
@@ -17,6 +18,7 @@ export async function createBooking(
   customerId: string,
   providerId: string,
   serviceId: string,
+  _formData: FormData,
 ) {
   // before doing anything, if the user is not logged in,
   // redirect them to the homepage and have them log in/register.
@@ -32,12 +34,14 @@ export async function createBooking(
         ? `https://${process.env.VERCEL_URL}`
         : "http://localhost:3000";
 
+      const cookieStore = await cookies();
       const response = await fetch(`${host}/api/bookings/create`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookieStore.toString(),
+        },
         body: JSON.stringify({
-          customerId: customerId,
-          providerId: providerId,
           serviceId: serviceId,
         }),
       });
@@ -57,7 +61,17 @@ export async function createBooking(
       //   return result;
     } catch (error) {
       //   return Error;
-      console.log(error);
+      if (
+        error &&
+        typeof error === "object" &&
+        "digest" in error &&
+        typeof error.digest === "string" &&
+        error.digest.startsWith("NEXT_REDIRECT")
+      ) {
+        throw error;
+      }
+
+      console.error("Booking failed:", error);
       return;
     }
   }
@@ -114,13 +128,10 @@ export async function findBookingId(
   providerId: string,
   serviceId: string,
 ) {
-  // before doing anything, if the user is not logged in,
-  // redirect them to the homepage and have them log in/register.
-  const session = await auth();
-  if (!session?.user) {
-    redirect("/");
+  if (!ObjectId.isValid(customerId) || !ObjectId.isValid(providerId) || !ObjectId.isValid(serviceId)) {
+    return undefined;
   }
-  // if the user IS logged in, then proceed with booking location:
+
 
   {
     // find the booking id by finding a booking where the three Ids provided are present
