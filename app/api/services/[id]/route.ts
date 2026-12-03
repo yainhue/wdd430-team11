@@ -18,10 +18,11 @@ export async function GET(
   context: RouteContext<"/api/services/[id]">,
 ) {
   const { id } = await context.params;
+
   if (!ObjectId.isValid(id)) {
     return Response.json(
-      { error: "Service listing not found." },
-      { status: 404 },
+      { error: "Invalid service ID, please try again" },
+      { status: 400 },
     );
   }
 
