@@ -44,11 +44,7 @@ export function ServicesBrowser() {
   }, []);
 
   const categories = Array.from(
-    new Set(
-      services
-        .map((service) => service.category.trim())
-        .filter(Boolean),
-    ),
+    new Set(services.map((service) => service.category.trim()).filter(Boolean)),
   ).sort((a, b) => a.localeCompare(b));
 
   const normalizedQuery = query.trim().toLowerCase();
@@ -65,8 +61,7 @@ export function ServicesBrowser() {
       .includes(normalizedQuery);
 
     const matchesCategory =
-      selectedCategory === "all" ||
-      service.category === selectedCategory;
+      selectedCategory === "all" || service.category === selectedCategory;
 
     return matchesQuery && matchesCategory;
   });
@@ -103,12 +98,12 @@ export function ServicesBrowser() {
           ))}
         </select>
 
-        <Link
+        {/* <Link
           href="/dashboard"
           className="rounded-xl bg-[#c2410c] px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#9a3412]"
         >
           Provider dashboard
-        </Link>
+        </Link> */}
       </div>
 
       {error && (
@@ -131,28 +126,25 @@ export function ServicesBrowser() {
       ) : (
         <ul className="mt-8 grid gap-5 md:grid-cols-2">
           {visibleServices.map((service) => (
-            <li
-              key={service.id}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-[#d95a00] hover:shadow-md"
-            >
-              <Link href={`/services/${service.id}`} className="block rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-[#d95a00]/30">
-              <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#123984]">
-                {service.category}
-              </span>
-              <h2 className="mt-4 text-xl font-semibold text-slate-900">
-                {service.title}
-              </h2>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
-                {service.description}
-              </p>
-              <p className="mt-5 border-t border-slate-100 pt-4 text-sm text-slate-500">
-                Offered by{" "}
-                <span className="font-medium text-slate-700">
-                  {service.providerName}
+            <Link href={`/services/${service.id}`} key={service.id}>
+              <li className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-transform duration-500 hover:scale-102 hover:bg-blue-50 hover:cursor-pointer">
+                <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#123984]">
+                  {service.category}
                 </span>
-              </p>
-              </Link>
-            </li>
+                <h2 className="mt-4 text-xl font-semibold text-slate-900">
+                  {service.title}
+                </h2>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                  {service.description}
+                </p>
+                <p className="mt-5 border-t border-slate-100 pt-4 text-sm text-slate-500">
+                  Offered by{" "}
+                  <span className="font-medium text-slate-700">
+                    {service.providerName}
+                  </span>
+                </p>
+              </li>
+            </Link>
           ))}
         </ul>
       )}
