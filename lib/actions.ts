@@ -86,24 +86,30 @@ export async function cancelBooking(
   bookingId: string | Promise<string>,
   serviceId: string,
 ) {
-  // before doing anything, if the user is not logged in,
-  // redirect them to the homepage and have them log in/register.
   const session = await auth();
+
   if (!session?.user) {
     redirect("/");
   }
 
-  // if the user IS logged in, then proceed with booking cancelation:
   try {
-    // build an absolute URL, since we are calling the API directly
     const host = process.env.VERCEL_URL
       ? `https://${process.env.VERCEL_URL}`
       : "http://localhost:3000";
 
-    const response = await fetch(`${host}/api/bookings/${bookingId}/cancel`, {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-    });
+    const resolvedBookingId = await bookingId;
+    const cookieStore = await cookies();
+
+    const response = await fetch(
+      `${host}/api/bookings/${resolvedBookingId}/cancel`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookieStore.toString(),
+        },
+      },
+    );
 
     const result = (await response.json()) as { error?: string };
 
@@ -111,20 +117,24 @@ export async function cancelBooking(
       throw new Error(result.error ?? "We couldn't cancel your booking.");
     }
 
-    // turned this function into void, since it was returning something and a form action that
-    // is not void is not accepted.
-    console.log("Booking canceled succesfuly.");
+    console.log("Booking cancelled successfully.");
     revalidatePath(`/services/${serviceId}`);
     redirect(`/services/${serviceId}`);
-    return;
-    //   return result;
   } catch (error) {
-    //   return Error;
-    console.log(error);
-    return;
+    if (
+      error &&
+      typeof error === "object" &&
+      "digest" in error &&
+      typeof error.digest === "string" &&
+      error.digest.startsWith("NEXT_REDIRECT")
+    ) {
+      throw error;
+    }
+
+    console.error("Booking cancellation failed:", error);
+    throw error;
   }
 }
-
 export async function findBookingId(
   customerId: string,
   providerId: string,
