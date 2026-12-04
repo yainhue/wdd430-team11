@@ -7,11 +7,6 @@ import { ObjectId } from "mongodb";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
-export type State = {
-  errors?: {};
-  message?: string | null;
-};
-
 type UserDocument = {
   _id: ObjectId;
   name: string;
@@ -29,7 +24,6 @@ export async function createBooking(
   customerId: string,
   providerId: string,
   serviceId: string,
-  _formData: FormData,
 ) {
   // before doing anything, if the user is not logged in,
   // redirect them to the homepage and have them log in/register.
