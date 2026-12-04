@@ -12,6 +12,17 @@ export type State = {
   message?: string | null;
 };
 
+type UserDocument = {
+  _id: ObjectId;
+  name: string;
+  email: string;
+  emailVerified: Date | null;
+  image: string | null;
+  passwordHash: string;
+  role: "customer" | "provider";
+  createdAt: Date;
+};
+
 // begin helper functions:
 
 export async function createBooking(
@@ -152,3 +163,36 @@ export async function findBookingId(
     }
   }
 }
+
+export async function getUserById(userId: string) {
+  if (!ObjectId.isValid(userId)) {
+    return undefined;
+  }
+
+  try {
+    const users = mongoClient.db().collection<UserDocument>("users");
+
+    const user = await users.findOne({
+      _id: new ObjectId(userId),
+    });
+
+    if (!user) {
+      return undefined;
+    }
+
+    return {
+      ...user,
+      createdAt:
+        user.createdAt instanceof Date
+          ? user.createdAt.toISOString().split("T")[0]
+          : user.createdAt,
+    };
+  } catch (error) {
+    console.error("Failed to fetch user.", error);
+    return undefined;
+  }
+}
+
+// export async function getUserById(userId: string) {
+//     return undefined;
+// }

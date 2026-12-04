@@ -7,6 +7,7 @@ import {
   cancelBooking,
 } from "@/lib/actions";
 import { auth } from "@/auth";
+import Link from "next/link";
 
 interface MeetingDetailProps {
   id: string;
@@ -148,9 +149,12 @@ export async function ServiceDetail({ id }: MeetingDetailProps) {
                       </form>
                     )}
 
-                    <button className="rounded-xl bg-[#c2410c] px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#9a3412] hover:cursor-pointer">
+                    <Link
+                      href={`/profile/${service.providerId}`}
+                      className="rounded-xl bg-[#c2410c] px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#9a3412] hover:cursor-pointer"
+                    >
                       Contact Provider
-                    </button>
+                    </Link>
                   </>
                 ) : (
                   <p className="text-center text-slate-600 mt-15 text-xl">
