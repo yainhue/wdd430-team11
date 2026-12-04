@@ -1,8 +1,18 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import type { Session } from "next-auth";
+import Link from "next/link";
+
+// take the Session as a prop so we can get the user.role from it
+interface BookingsManagerProps {
+  session: Session;
+}
 
 type BookingView = {
+  providerName: string;
+  providerId: string;
+
   bookingId: string;
 
   customerName: string;
@@ -16,12 +26,13 @@ type BookingView = {
   status: string;
 };
 
-export function BookingsManager() {
+export function BookingsManager({ session }: BookingsManagerProps) {
   const [bookings, setBookings] = useState<BookingView[]>([]);
-  const [editingId, setEditingId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // DEBUG, remove later
+  console.log(session.user.role);
 
   async function loadBookings() {
     try {
@@ -123,10 +134,14 @@ export function BookingsManager() {
     <div className="flex flex-col mt-10">
       <section>
         <h2 className="text-xl font-semibold text-slate-900">
-          Bookings on your listings
+          {session.user.role === "provider"
+            ? "Bookings on your listings"
+            : "Your bookings"}
         </h2>
         <p className="mt-2 text-sm text-slate-500">
-          Accept or reject bookings requested for your services.
+          {session.user.role === "provider"
+            ? "Accept or reject bookings requested for your services."
+            : "Check the status of the bookings you made, here"}
         </p>
         <div className="my-5">
           {message && (
@@ -142,7 +157,9 @@ export function BookingsManager() {
           <p className="mt-6 text-sm text-slate-500">Loading your bookings</p>
         ) : bookings.length === 0 ? (
           <p className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500">
-            You haven’t received any bookings yet.
+            {session.user.role === "provider"
+              ? "You haven't received any bookings yet."
+              : "You haven't made any bookings yet."}
           </p>
         ) : (
           <ul className="mt-5 space-y-4 grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-5">
@@ -167,27 +184,60 @@ export function BookingsManager() {
 
                 <div className="border-t border-slate-300 my-5"></div>
 
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
-                  Requested by:
-                  <b> {booking.customerName} </b> - {booking.requestedDate}
-                </p>
+                {session.user.role === "provider" ? (
+                  <div>
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                      Requested by:
+                      <b> {booking.customerName} </b> -{" "}
+                      {booking.requestedDate}{" "}
+                    </p>
+                  </div>
+                ) : (
+                  <div>
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                      Requested on:
+                      <b className="ml-1"> {booking.requestedDate}</b>
+                    </p>
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                      Provider:
+                      <b className="ml-1"> {booking.providerName}</b>
+                    </p>
+                  </div>
+                )}
 
-                <div className="mt-4 flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => handleAccept(booking.bookingId)}
-                    className="rounded-lg border border-green-300 px-3 py-2 text-sm font-medium text-green-900 hover:bg-green-100"
-                  >
-                    Accept
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleReject(booking.bookingId)}
-                    className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50"
-                  >
-                    Reject
-                  </button>
-                </div>
+                {session.user.role === "provider" ? (
+                  <div className="mt-4 flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleAccept(booking.bookingId)}
+                      className="rounded-lg border border-green-300 px-3 py-2 text-sm font-medium text-green-900 hover:bg-green-100"
+                    >
+                      Accept
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleReject(booking.bookingId)}
+                      className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-4 flex gap-3">
+                    <Link
+                      href={`/profile/${booking.providerId}`}
+                      className="inline-flex rounded-xl bg-[#d4d4d454] px-5 py-3 text-sm font-semibold text-[#c43f13] transition hover:bg-[#d4d4d480]"
+                    >
+                      Contact provider
+                    </Link>
+                    <Link
+                      href={`/services/${booking.serviceId}`}
+                      className="inline-flex rounded-xl bg-[#d4d4d454] px-5 py-3 text-sm font-semibold text-[#c43f13]  transition hover:bg-[#d4d4d480]"
+                    >
+                      Go to service listing
+                    </Link>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

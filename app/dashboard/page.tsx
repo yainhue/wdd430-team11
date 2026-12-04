@@ -15,9 +15,9 @@ export default async function DashboardPage({
     view?: string;
   }>;
 }) {
+  // the customer dashboard doesn't need this, it's just for the provider dashboard
   const params = await searchParams;
   const dashboardView = params.view ?? "listings";
-  console.log(dashboardView);
 
   return (
     <Suspense
@@ -66,21 +66,25 @@ async function DashboardContent(dashboardView: DashboardContentProps) {
               Toggle View
             </Link>
           ) : (
+            // customer's dashboard view
+            // show nothing here
             <></>
           )}
         </div>
         <p className="mt-3 mb-8 text-sm leading-6 text-slate-600">
           {session.user.role === "provider"
             ? "Create and manage the services customers can find in the marketplace."
-            : "Browse local services and keep your profile details up to date."}
+            : "Browse local services and check your booking's status."}
         </p>
         {session.user.role === "provider" ? (
           dashboardView.dashboardView === "listings" ? (
             <ListingsManager />
           ) : (
-            <BookingsManager />
+            <BookingsManager session={session} />
           )
         ) : (
+          // customer's dashboard view
+          // show the browser services <Link> and the booking manager component, which will adapt to user.role (customer)
           <div>
             <Link
               href="/services"
@@ -88,8 +92,7 @@ async function DashboardContent(dashboardView: DashboardContentProps) {
             >
               Browse services
             </Link>
-            {/* disabled, need to make a separate costumer bookings manager */}
-            {/* <BookingsManager /> */}
+            <BookingsManager session={session} />
           </div>
         )}
       </main>
