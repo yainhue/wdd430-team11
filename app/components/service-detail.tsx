@@ -1,6 +1,7 @@
 // "use server";
 
-import { createBooking, findBookingId, cancelBooking } from "@/lib/actions";
+import { findBookingId } from "@/lib/actions";
+import { BookingActions } from "@/app/components/booking-actions";
 import { auth } from "@/auth";
 import Link from "next/link";
 
@@ -103,30 +104,14 @@ export async function ServiceDetail({ id }: MeetingDetailProps) {
 
             {userType === "customer" ? (
               <>
-                {bookingId && bookingId !== "undefined" ? (
-                  <form
-                    action={cancelBooking.bind(null, bookingId, service.id)}
-                    className="flex"
-                  >
-                    <button className="flex-1 rounded-xl bg-[#c2410c] px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#9a3412] hover:cursor-pointer">
-                      Cancel Booking
-                    </button>
-                  </form>
-                ) : (
-                  <form
-                    action={createBooking.bind(
-                      null,
-                      customerId,
-                      service.providerId,
-                      service.id,
-                    )}
-                    className="flex"
-                  >
-                    <button className="flex-1 rounded-xl bg-[#c2410c] px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#9a3412] hover:cursor-pointer">
-                      Book Service
-                    </button>
-                  </form>
-                )}
+                <BookingActions
+                  customerId={customerId}
+                  providerId={service.providerId}
+                  serviceId={service.id}
+                  bookingId={
+                    bookingId && bookingId !== "undefined" ? bookingId : null
+                  }
+                />
 
                 <Link
                   href={`/profile/${service.providerId}`}
