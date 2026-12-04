@@ -18,74 +18,79 @@ type UserDocument = {
   createdAt: Date;
 };
 
+
+type BookingActionState = {
+  error: string | null;
+};
 // begin helper functions:
 
 export async function createBooking(
   customerId: string,
   providerId: string,
   serviceId: string,
-) {
-  // before doing anything, if the user is not logged in,
-  // redirect them to the homepage and have them log in/register.
+  _prevState: BookingActionState,
+  _formData: FormData,
+): Promise<BookingActionState> {
+  void _prevState;
+  void _formData;
   const session = await auth();
+
   if (!session?.user) {
     redirect("/");
   }
-  // if the user IS logged in, then proceed with booking creation:
-  {
-    try {
-      // build an absolute URL, since we are calling the API directly
-      const host = process.env.VERCEL_URL
-        ? `https://${process.env.VERCEL_URL}`
-        : "http://localhost:3000";
 
-      const cookieStore = await cookies();
-      const response = await fetch(`${host}/api/bookings/create`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Cookie: cookieStore.toString(),
-        },
-        body: JSON.stringify({
-          serviceId: serviceId,
-        }),
-      });
+  try {
+    const host = process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "http://localhost:3000";
 
-      const result = (await response.json()) as { error?: string };
+    const cookieStore = await cookies();
 
-      if (!response.ok) {
-        throw new Error(result.error ?? "We couldn't create your account.");
-      }
+    const response = await fetch(`${host}/api/bookings/create`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: cookieStore.toString(),
+      },
+      body: JSON.stringify({ serviceId }),
+    });
 
-      // turned this function into void, since it was returning something and a form action that
-      // is not void is not accepted.
-      console.log("Booking created succesfuly.");
-      revalidatePath(`/services/${serviceId}`);
-      redirect(`/services/${serviceId}`);
-      return;
-      //   return result;
-    } catch (error) {
-      //   return Error;
-      if (
-        error &&
-        typeof error === "object" &&
-        "digest" in error &&
-        typeof error.digest === "string" &&
-        error.digest.startsWith("NEXT_REDIRECT")
-      ) {
-        throw error;
-      }
+    const result = (await response.json()) as { error?: string };
 
-      console.error("Booking failed:", error);
-      return;
+    if (!response.ok) {
+      return {
+        error: result.error ?? "We couldn't create your booking. Please try again.",
+      };
     }
+
+    revalidatePath(`/services/${serviceId}`);
+    redirect(`/services/${serviceId}`);
+  } catch (error) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "digest" in error &&
+      typeof error.digest === "string" &&
+      error.digest.startsWith("NEXT_REDIRECT")
+    ) {
+      throw error;
+    }
+
+    console.error("Booking failed:", error);
+
+    return {
+      error: "Something went wrong while creating your booking. Please try again.",
+    };
   }
 }
-
 export async function cancelBooking(
   bookingId: string | Promise<string>,
   serviceId: string,
-) {
+  _prevState: BookingActionState,
+  _formData: FormData,
+): Promise<BookingActionState> {
+  void _prevState;
+  void _formData;
   const session = await auth();
 
   if (!session?.user) {
@@ -114,10 +119,11 @@ export async function cancelBooking(
     const result = (await response.json()) as { error?: string };
 
     if (!response.ok) {
-      throw new Error(result.error ?? "We couldn't cancel your booking.");
+      return {
+        error: result.error ?? "We couldn't cancel your booking. Please try again.",
+      };
     }
 
-    console.log("Booking cancelled successfully.");
     revalidatePath(`/services/${serviceId}`);
     redirect(`/services/${serviceId}`);
   } catch (error) {
@@ -132,7 +138,10 @@ export async function cancelBooking(
     }
 
     console.error("Booking cancellation failed:", error);
-    throw error;
+
+    return {
+      error: "Something went wrong while cancelling your booking. Please try again.",
+    };
   }
 }
 export async function findBookingId(
