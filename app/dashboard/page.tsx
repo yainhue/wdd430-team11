@@ -44,14 +44,14 @@ async function DashboardContent(dashboardView: DashboardContentProps) {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-12 sm:px-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-8 sm:py-12">
         <p className="text-sm font-semibold uppercase tracking-wide text-[#123984]">
           {session.user.role === "provider"
             ? "Provider workspace"
             : "Customer dashboard"}
         </p>
-        <div className="flex justify-between">
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-slate-900">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="mt-2 break-words text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
             Welcome{session.user.name ? `, ${session.user.name}` : ""}
           </h1>
           {session.user.role === "provider" ? (
@@ -61,7 +61,7 @@ async function DashboardContent(dashboardView: DashboardContentProps) {
                   ? "/dashboard?view=bookings"
                   : "/dashboard?view=listings"
               }
-              className="rounded-lg border border-green-300 px-3 py-2 text-sm font-medium text-green-900 hover:bg-green-100"
+              className="self-start rounded-lg border border-green-300 px-3 py-2 text-sm font-medium text-green-900 hover:bg-green-100 sm:self-auto"
             >
               Toggle View
             </Link>
