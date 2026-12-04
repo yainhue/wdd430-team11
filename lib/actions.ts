@@ -7,9 +7,15 @@ import { ObjectId } from "mongodb";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
-export type State = {
-  errors?: {};
-  message?: string | null;
+type UserDocument = {
+  _id: ObjectId;
+  name: string;
+  email: string;
+  emailVerified: Date | null;
+  image: string | null;
+  passwordHash: string;
+  role: "customer" | "provider";
+  createdAt: Date;
 };
 
 // begin helper functions:
@@ -18,7 +24,6 @@ export async function createBooking(
   customerId: string,
   providerId: string,
   serviceId: string,
-  _formData: FormData,
 ) {
   // before doing anything, if the user is not logged in,
   // redirect them to the homepage and have them log in/register.
@@ -81,27 +86,30 @@ export async function cancelBooking(
   bookingId: string | Promise<string>,
   serviceId: string,
 ) {
-  // before doing anything, if the user is not logged in,
-  // redirect them to the homepage and have them log in/register.
   const session = await auth();
+
   if (!session?.user) {
     redirect("/");
   }
 
-  // if the user IS logged in, then proceed with booking cancelation:
   try {
-    // build an absolute URL, since we are calling the API directly
     const host = process.env.VERCEL_URL
       ? `https://${process.env.VERCEL_URL}`
       : "http://localhost:3000";
 
-    console.log("ESTA ES LA URL");
-    console.log(`> > > > >    ${host}/api/bookings/${bookingId}/cancel`);
+    const resolvedBookingId = await bookingId;
+    const cookieStore = await cookies();
 
-    const response = await fetch(`${host}/api/bookings/${bookingId}/cancel`, {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-    });
+    const response = await fetch(
+      `${host}/api/bookings/${resolvedBookingId}/cancel`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookieStore.toString(),
+        },
+      },
+    );
 
     const result = (await response.json()) as { error?: string };
 
@@ -109,29 +117,36 @@ export async function cancelBooking(
       throw new Error(result.error ?? "We couldn't cancel your booking.");
     }
 
-    // turned this function into void, since it was returning something and a form action that
-    // is not void is not accepted.
-    console.log("Booking canceled succesfuly.");
+    console.log("Booking cancelled successfully.");
     revalidatePath(`/services/${serviceId}`);
     redirect(`/services/${serviceId}`);
-    return;
-    //   return result;
   } catch (error) {
-    //   return Error;
-    console.log(error);
-    return;
+    if (
+      error &&
+      typeof error === "object" &&
+      "digest" in error &&
+      typeof error.digest === "string" &&
+      error.digest.startsWith("NEXT_REDIRECT")
+    ) {
+      throw error;
+    }
+
+    console.error("Booking cancellation failed:", error);
+    throw error;
   }
 }
-
 export async function findBookingId(
   customerId: string,
   providerId: string,
   serviceId: string,
 ) {
-  if (!ObjectId.isValid(customerId) || !ObjectId.isValid(providerId) || !ObjectId.isValid(serviceId)) {
+  if (
+    !ObjectId.isValid(customerId) ||
+    !ObjectId.isValid(providerId) ||
+    !ObjectId.isValid(serviceId)
+  ) {
     return undefined;
   }
-
 
   {
     // find the booking id by finding a booking where the three Ids provided are present
@@ -152,3 +167,36 @@ export async function findBookingId(
     }
   }
 }
+
+export async function getUserById(userId: string) {
+  if (!ObjectId.isValid(userId)) {
+    return undefined;
+  }
+
+  try {
+    const users = mongoClient.db().collection<UserDocument>("users");
+
+    const user = await users.findOne({
+      _id: new ObjectId(userId),
+    });
+
+    if (!user) {
+      return undefined;
+    }
+
+    return {
+      ...user,
+      createdAt:
+        user.createdAt instanceof Date
+          ? user.createdAt.toISOString().split("T")[0]
+          : user.createdAt,
+    };
+  } catch (error) {
+    console.error("Failed to fetch user.", error);
+    return undefined;
+  }
+}
+
+// export async function getUserById(userId: string) {
+//     return undefined;
+// }

@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+﻿import { auth } from "@/auth";
 import { mongoClient } from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
 
@@ -9,11 +9,17 @@ export async function DELETE(
   const session = await auth();
 
   if (!session?.user) {
-    return Response.json({ error: "Please sign in to cancel this booking." }, { status: 401 });
+    return Response.json(
+      { error: "Please sign in to cancel this booking." },
+      { status: 401 },
+    );
   }
 
   if (session.user.role !== "customer") {
-    return Response.json({ error: "Only the booking customer can cancel it." }, { status: 403 });
+    return Response.json(
+      { error: "Only the booking customer can cancel it." },
+      { status: 403 },
+    );
   }
 
   const { id } = await context.params;

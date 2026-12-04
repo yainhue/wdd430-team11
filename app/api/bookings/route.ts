@@ -206,6 +206,8 @@ export async function GET(request: Request) {
                 providerNames.get(booking.providerId.toString()) ??
                 "Unknown Provider",
 
+              providerId: booking.providerId ?? "Unknown Id",
+
               requestedDate: booking.requestedDate.toISOString().split("T")[0],
 
               serviceId: booking.serviceId.toString(),
@@ -253,7 +255,6 @@ export async function GET(request: Request) {
       );
     }
 
-    // return all bookings
     // return all bookings
     try {
       const bookingsCollection = mongoClient.db().collection("bookings");
