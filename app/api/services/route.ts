@@ -16,6 +16,7 @@ type ServiceDocument = {
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const mine = url.searchParams.get("mine") === "true";
+  const category = url.searchParams.get("category")?.trim();
   let providerId: ObjectId | undefined;
 
   if (mine) {
@@ -34,8 +35,8 @@ export async function GET(request: Request) {
 
   const collection = mongoClient.db().collection<ServiceDocument>("services");
   const filter = mine
-    ? { providerId }
-    : { status: "active" as const };
+    ? { providerId, ...(category ? { category } : {}) }
+    : { status: "active" as const, ...(category ? { category } : {}) };
 
   try {
     const services = await collection
