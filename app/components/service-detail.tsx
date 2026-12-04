@@ -59,17 +59,12 @@ export async function ServiceDetail({ id }: MeetingDetailProps) {
     };
 
     const session = await auth();
-
     if (session?.user) {
       customerId = session.user.id;
       userType = String(session.user.role);
-
-      bookingId = await findBookingId(
-        customerId,
-        service.providerId,
-        service.id,
-      );
+      bookingId = await findBookingId(customerId, service.providerId, service.id);
     }
+
   } catch (error) {
     console.error("Failed to load service details:", error);
     return <p>An unexpected error occurred while loading the service.</p>;
@@ -134,3 +129,7 @@ export async function ServiceDetail({ id }: MeetingDetailProps) {
     </div>
   );
 }
+
+
+
+

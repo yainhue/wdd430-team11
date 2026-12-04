@@ -1,4 +1,3 @@
-export const instant = false;
 
 import { ProviderProfileDetail } from "@/app/components/provider-profile-detail";
 import { SiteHeader } from "@/app/components/site-header";
@@ -26,3 +25,4 @@ export default async function ProfileByIdPage({
     </div>
   );
 }
+

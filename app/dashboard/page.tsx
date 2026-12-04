@@ -1,4 +1,3 @@
-export const instant = false;
 
 import { auth } from "@/auth";
 import { ListingsManager } from "@/app/components/listings-manager";
@@ -99,3 +98,4 @@ async function DashboardContent(dashboardView: DashboardContentProps) {
     </>
   );
 }
+

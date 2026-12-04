@@ -1,4 +1,3 @@
-export const instant = false;
 
 import { Suspense } from "react";
 import { SiteHeader } from "@/app/components/site-header";
@@ -27,3 +26,4 @@ async function ServiceContent({
   const { id } = await params;
   return <ServiceDetail id={id} />;
 }
+
