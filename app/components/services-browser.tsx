@@ -13,19 +13,32 @@ export type Service = {
 
 export function ServicesBrowser() {
   const [services, setServices] = useState<Service[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let isCurrent = true;
+
     async function loadServices() {
+      setIsLoading(true);
+      setError("");
+
+      const endpoint =
+        selectedCategory === "all"
+          ? "/api/services"
+          : `/api/services?category=${encodeURIComponent(selectedCategory)}`;
+
       try {
-        const response = await fetch("/api/services");
+        const response = await fetch(endpoint);
         const result = (await response.json()) as {
           error?: string;
           services?: Service[];
         };
+
+        if (!isCurrent) return;
 
         if (!response.ok || !result.services) {
           setError(result.error ?? "Service listings could not be loaded.");
@@ -33,19 +46,35 @@ export function ServicesBrowser() {
         }
 
         setServices(result.services);
+
+        if (selectedCategory === "all") {
+          const availableCategories = Array.from(
+            new Set(
+              result.services
+                .map((service) => service.category.trim())
+                .filter(Boolean),
+            ),
+          ).sort((a, b) => a.localeCompare(b));
+
+          setCategories(availableCategories);
+        }
       } catch {
-        setError("We couldn't connect to load services. Please try again.");
+        if (isCurrent) {
+          setError("We couldn't connect to load services. Please try again.");
+        }
       } finally {
-        setIsLoading(false);
+        if (isCurrent) {
+          setIsLoading(false);
+        }
       }
     }
 
     void loadServices();
-  }, []);
 
-  const categories = Array.from(
-    new Set(services.map((service) => service.category.trim()).filter(Boolean)),
-  ).sort((a, b) => a.localeCompare(b));
+    return () => {
+      isCurrent = false;
+    };
+  }, [selectedCategory]);
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -60,10 +89,7 @@ export function ServicesBrowser() {
       .toLowerCase()
       .includes(normalizedQuery);
 
-    const matchesCategory =
-      selectedCategory === "all" || service.category === selectedCategory;
-
-    return matchesQuery && matchesCategory;
+    return matchesQuery;
   });
 
   return (
@@ -116,10 +142,10 @@ export function ServicesBrowser() {
       )}
 
       {isLoading ? (
-        <p className="mt-10 text-sm text-slate-500">Loading services…</p>
+        <p className="mt-10 text-sm text-slate-500">Loading services...</p>
       ) : !error && visibleServices.length === 0 ? (
         <p className="mt-10 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-          {services.length === 0
+          {selectedCategory === "all" && services.length === 0
             ? "No services have been listed yet. Check back soon."
             : "No services match your search and category filter."}
         </p>
