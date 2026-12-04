@@ -1,107 +1,108 @@
-// "use server";
 
 import { findBookingId } from "@/lib/actions";
 import { BookingActions } from "@/app/components/booking-actions";
 import { auth } from "@/auth";
+import { mongoClient } from "@/lib/mongodb";
+import { ObjectId } from "mongodb";
 import Link from "next/link";
 
 interface MeetingDetailProps {
   id: string;
 }
 
+type ServiceDocument = {
+  providerId: ObjectId;
+  title: string;
+  description: string;
+  category: string;
+  status: "active";
+};
+
 export async function ServiceDetail({ id }: MeetingDetailProps) {
   let service = null;
   let bookingId = null;
   let customerId = "notLoggedIn";
   let userType = "";
-  let loadError = false;
-  let notFoundError = false;
 
   try {
-    const host = process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "http://localhost:3000";
+    if (!ObjectId.isValid(id)) {
+      return <h1>404 - Service listing not found</h1>;
+    }
 
-    const response = await fetch(`${host}/api/services/${id}`);
-    const result = await response.json();
+    const serviceDocument = await mongoClient
+      .db()
+      .collection<ServiceDocument>("services")
+      .findOne({
+        _id: new ObjectId(id),
+        status: "active",
+      });
 
-    if (!response.ok || !result.service) {
-      notFoundError = true;
-    } else {
-      service = result.service;
+    if (!serviceDocument) {
+      return <h1>404 - Service listing not found</h1>;
+    }
 
-      const session = await auth();
+    const provider = await mongoClient
+      .db()
+      .collection<{ name: string }>("users")
+      .findOne(
+        { _id: serviceDocument.providerId },
+        { projection: { name: 1 } },
+      );
 
-      if (session?.user) {
-        customerId = session.user.id;
-      }
+    service = {
+      id,
+      providerId: serviceDocument.providerId.toString(),
+      providerName: provider?.name ?? "Local provider",
+      title: serviceDocument.title,
+      description: serviceDocument.description,
+      category: serviceDocument.category,
+    };
+
+    const session = await auth();
+
+    if (session?.user) {
+      customerId = session.user.id;
+      userType = String(session.user.role);
 
       bookingId = await findBookingId(
         customerId,
         service.providerId,
         service.id,
       );
-
-      userType = String(session?.user?.role);
     }
   } catch (error) {
-    console.error(error);
-    loadError = true;
-  }
-
-  if (loadError) {
+    console.error("Failed to load service details:", error);
     return <p>An unexpected error occurred while loading the service.</p>;
   }
 
-  if (notFoundError || !service) {
-    return (
-      <div>
-        <h1>404 - Service listing not found</h1>
-      </div>
-    );
-  }
-
   return (
-    // display service details + booking link
-    // commented out some <p> that we are not using based on our system right now.
     <div className="min-h-screen bg-slate-50">
       <main className="mx-auto max-w-6xl px-6 py-12">
-        <div className="grid gap-8 lg:grid-cols-[1fr_320px] p-10 bg-gray-100 rounded-lg shadow-lg">
-          {/* Main */}
+        <div className="grid gap-8 rounded-lg bg-gray-100 p-10 shadow-lg lg:grid-cols-[1fr_320px]">
           <section className="card">
             <p className="text-sm font-semibold uppercase tracking-wider text-[#123984]">
-              {service?.category}
+              {service.category}
             </p>
 
             <h1 className="mt-3 text-4xl font-bold text-slate-900">
-              {service?.title}
+              {service.title}
             </h1>
 
-            <p className="mt-6 text-lg leading-8 text-slate-600 mb-10">
-              {service?.description}
+            <p className="mb-10 mt-6 text-lg leading-8 text-slate-600">
+              {service.description}
             </p>
 
             <div className="mt-8 border-t border-slate-300 pt-6">
-              <h3 className="text-lg font-semibold text-slate-900 mt-5">
+              <h3 className="mt-5 text-lg font-semibold text-slate-900">
                 Service Provider
               </h3>
-
-              <p className="mt-2 text-slate-700">{service?.providerName}</p>
-
-              {/* <p className="mt-1 text-slate-500">{service?.location}</p> */}
+              <p className="mt-2 text-slate-700">
+                {service.providerName}
+              </p>
             </div>
           </section>
 
-          {/* Sidebar */}
-          <aside className="card h-fit flex flex-col gap-30 my-15">
-            {/* <div className="text-center">
-              <p className="text-sm text-slate-500">Starting at</p>
-
-              <p className="mt-2 text-4xl font-bold text-[#123984]">
-                ${service?.price}
-              </p>
-            </div> */}
-
+          <aside className="card my-15 flex h-fit flex-col gap-30">
             {userType === "customer" ? (
               <>
                 <BookingActions
@@ -109,19 +110,21 @@ export async function ServiceDetail({ id }: MeetingDetailProps) {
                   providerId={service.providerId}
                   serviceId={service.id}
                   bookingId={
-                    bookingId && bookingId !== "undefined" ? bookingId : null
+                    bookingId && bookingId !== "undefined"
+                      ? bookingId
+                      : null
                   }
                 />
 
                 <Link
                   href={`/profile/${service.providerId}`}
-                  className="rounded-xl bg-[#c2410c] px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#9a3412] hover:cursor-pointer"
+                  className="rounded-xl bg-[#c2410c] px-5 py-3 text-center text-sm font-semibold text-white transition hover:cursor-pointer hover:bg-[#9a3412]"
                 >
                   Contact Provider
                 </Link>
               </>
             ) : (
-              <p className="text-center text-slate-600 mt-15 text-xl">
+              <p className="mt-15 text-center text-xl text-slate-600">
                 Please log in with a customer account to book services.
               </p>
             )}
