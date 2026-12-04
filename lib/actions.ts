@@ -144,39 +144,6 @@ export async function cancelBooking(
     };
   }
 }
-export async function findBookingId(
-  customerId: string,
-  providerId: string,
-  serviceId: string,
-) {
-  if (
-    !ObjectId.isValid(customerId) ||
-    !ObjectId.isValid(providerId) ||
-    !ObjectId.isValid(serviceId)
-  ) {
-    return undefined;
-  }
-
-  {
-    // find the booking id by finding a booking where the three Ids provided are present
-    try {
-      const bookings = mongoClient.db().collection("bookings");
-      const booking = await bookings.findOne({
-        customerId: new ObjectId(customerId),
-        providerId: new ObjectId(providerId),
-        serviceId: new ObjectId(serviceId),
-      });
-
-      //   If booking was found correctly...
-      return String(booking?._id);
-
-      //  if something goes wrong...
-    } catch (error) {
-      console.error("Failed to locate booking.", error);
-    }
-  }
-}
-
 export async function getUserById(userId: string) {
   if (!ObjectId.isValid(userId)) {
     return undefined;
@@ -209,3 +176,4 @@ export async function getUserById(userId: string) {
 // export async function getUserById(userId: string) {
 //     return undefined;
 // }
+

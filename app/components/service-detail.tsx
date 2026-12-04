@@ -1,5 +1,5 @@
 
-import { findBookingId } from "@/lib/actions";
+import { findBookingId } from "@/lib/queries";
 import { BookingActions } from "@/app/components/booking-actions";
 import { auth } from "@/auth";
 import { mongoClient } from "@/lib/mongodb";
