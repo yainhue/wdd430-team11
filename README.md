@@ -8,6 +8,19 @@ SkillLink is a web application that connects customers with service providers in
 - Oweki Denis
 - Yain Huento
 
+## Product Demo Summary
+
+SkillLink helps people find and book local services in one place. Customers can browse service listings, view provider profiles, and request services without having to search through social media or multiple apps. Providers can showcase their services and manage customer requests more easily.
+
+A typical customer flow starts with creating an account, browsing available services, and submitting a booking request. Providers can then review those requests, accept or reject them, and keep track of their bookings through the dashboard.
+
+The main value of SkillLink is giving both customers and providers a simple way to connect, manage bookings, and keep everything organized in one platform.
+
+- DEMO CREDENTIALS (Auth.Js):
+  - **name:** John Doe
+  - **email:** johndoe@email.com
+  - **password:** 12345678
+
 ## Technology Stack
 
 - **Framework:** Next.js 16
