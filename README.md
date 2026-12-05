@@ -18,7 +18,13 @@ The main value of SkillLink is giving both customers and providers a simple way 
 
 - DEMO CREDENTIALS (Auth.Js):
   - **name:** John Doe
+  - **role:** Customer
   - **email:** johndoe@email.com
+  - **password:** 12345678
+  - ----
+  - **name:** Jane Doe
+  - **role:** Provider
+  - **email:** janedoe@email.com
   - **password:** 12345678
 
 ## Technology Stack
