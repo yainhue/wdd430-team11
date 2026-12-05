@@ -13,7 +13,10 @@ export async function PATCH(
   }
 
   if (session.user.role !== "provider") {
-    return Response.json({ error: "Only providers can update booking status." }, { status: 403 });
+    return Response.json(
+      { error: "Only providers can update booking status." },
+      { status: 403 },
+    );
   }
 
   const { id } = await context.params;
@@ -43,18 +46,21 @@ export async function PATCH(
   }
 
   try {
-    const result = await mongoClient.db().collection("bookings").updateOne(
-      {
-        _id: new ObjectId(id),
-        providerId: new ObjectId(session.user.id),
-      },
-      {
-        $set: {
-          status: input.status,
-          updatedAt: new Date(),
+    const result = await mongoClient
+      .db()
+      .collection("bookings")
+      .updateOne(
+        {
+          _id: new ObjectId(id),
+          providerId: new ObjectId(session.user.id),
         },
-      },
-    );
+        {
+          $set: {
+            status: input.status,
+            updatedAt: new Date(),
+          },
+        },
+      );
 
     if (result.matchedCount === 0) {
       return Response.json({ error: "Booking not found." }, { status: 404 });
@@ -63,6 +69,9 @@ export async function PATCH(
     return Response.json({ message: "Booking status updated." });
   } catch (error) {
     console.error("Failed to update booking status.", error);
-    return Response.json({ error: "Unable to update booking status." }, { status: 500 });
+    return Response.json(
+      { error: "Unable to update booking status." },
+      { status: 500 },
+    );
   }
 }

@@ -1,9 +1,11 @@
 # SkillLink – Copilot Instructions
 
 ## Project Overview
+
 SkillLink is a local services marketplace that connects customers with service providers in their communities.
 
 ## Technology Stack
+
 - Next.js 16 with App Router
 - React 19
 - TypeScript
@@ -31,10 +33,12 @@ SkillLink is a local services marketplace that connects customers with service p
 15. Avoid adding dependencies unless they are necessary.
 
 ## Account Roles
+
 - Customer: searches for services and makes bookings.
 - Provider: creates and manages service listings and handles bookings.
 
 ## Database Guidelines
+
 - Use MongoDB for persistent data.
 - Use ObjectIds to connect related documents.
 - Keep email addresses unique.
@@ -42,6 +46,7 @@ SkillLink is a local services marketplace that connects customers with service p
 - Validate booking status changes on the server.
 
 ## Code Quality
+
 - Keep components focused and maintainable.
 - Use meaningful TypeScript types.
 - Run linting before submitting changes.

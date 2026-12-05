@@ -13,11 +13,17 @@ type UserProfile = {
 export async function GET() {
   const session = await auth();
   if (!session?.user) {
-    return Response.json({ error: "Please sign in to view your profile." }, { status: 401 });
+    return Response.json(
+      { error: "Please sign in to view your profile." },
+      { status: 401 },
+    );
   }
 
   if (!ObjectId.isValid(session.user.id)) {
-    return Response.json({ error: "Your session is invalid. Please sign in again." }, { status: 401 });
+    return Response.json(
+      { error: "Your session is invalid. Please sign in again." },
+      { status: 401 },
+    );
   }
 
   try {
@@ -30,7 +36,10 @@ export async function GET() {
       );
 
     if (!profile) {
-      return Response.json({ error: "This account could not be found." }, { status: 404 });
+      return Response.json(
+        { error: "This account could not be found." },
+        { status: 404 },
+      );
     }
 
     return Response.json({
@@ -52,22 +61,34 @@ export async function GET() {
 export async function PATCH(request: Request) {
   const session = await auth();
   if (!session?.user) {
-    return Response.json({ error: "Please sign in to update your profile." }, { status: 401 });
+    return Response.json(
+      { error: "Please sign in to update your profile." },
+      { status: 401 },
+    );
   }
 
   if (!ObjectId.isValid(session.user.id)) {
-    return Response.json({ error: "Your session is invalid. Please sign in again." }, { status: 401 });
+    return Response.json(
+      { error: "Your session is invalid. Please sign in again." },
+      { status: 401 },
+    );
   }
 
   let input: unknown;
   try {
     input = await request.json();
   } catch {
-    return Response.json({ error: "Please submit valid profile details." }, { status: 400 });
+    return Response.json(
+      { error: "Please submit valid profile details." },
+      { status: 400 },
+    );
   }
 
   if (typeof input !== "object" || input === null) {
-    return Response.json({ error: "Please submit valid profile details." }, { status: 400 });
+    return Response.json(
+      { error: "Please submit valid profile details." },
+      { status: 400 },
+    );
   }
 
   const { name, email } = input as Record<string, unknown>;
@@ -87,7 +108,10 @@ export async function PATCH(request: Request) {
     email.trim().length > 254 ||
     !emailPattern.test(email.trim())
   ) {
-    return Response.json({ error: "Enter a valid email address." }, { status: 400 });
+    return Response.json(
+      { error: "Enter a valid email address." },
+      { status: 400 },
+    );
   }
 
   const normalizedEmail = email.trim().toLowerCase();
@@ -108,7 +132,10 @@ export async function PATCH(request: Request) {
     );
 
     if (result.matchedCount === 0) {
-      return Response.json({ error: "This account could not be found." }, { status: 404 });
+      return Response.json(
+        { error: "This account could not be found." },
+        { status: 404 },
+      );
     }
 
     const profile = await users.findOne(
@@ -117,7 +144,10 @@ export async function PATCH(request: Request) {
     );
 
     if (!profile) {
-      return Response.json({ error: "This account could not be found." }, { status: 404 });
+      return Response.json(
+        { error: "This account could not be found." },
+        { status: 404 },
+      );
     }
 
     return Response.json({

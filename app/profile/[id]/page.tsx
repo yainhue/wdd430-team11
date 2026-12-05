@@ -1,4 +1,3 @@
-
 import { ProviderProfileDetail } from "@/app/components/provider-profile-detail";
 import { SiteHeader } from "@/app/components/site-header";
 import { Suspense } from "react";
@@ -25,4 +24,3 @@ export default async function ProfileByIdPage({
     </div>
   );
 }
-

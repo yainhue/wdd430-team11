@@ -1,4 +1,3 @@
-
 import { findBookingId } from "@/lib/queries";
 import { BookingActions } from "@/app/components/booking-actions";
 import { auth } from "@/auth";
@@ -24,50 +23,66 @@ export async function ServiceDetail({ id }: MeetingDetailProps) {
   let customerId = "notLoggedIn";
   let userType = "";
 
+  let loadError = false;
+  let notFoundError = false;
+
   try {
     if (!ObjectId.isValid(id)) {
-      return <h1>404 - Service listing not found</h1>;
+      notFoundError = true;
+    } else {
+      const serviceDocument = await mongoClient
+        .db()
+        .collection<ServiceDocument>("services")
+        .findOne({
+          _id: new ObjectId(id),
+          status: "active",
+        });
+
+      if (!serviceDocument) {
+        notFoundError = true;
+      } else {
+        const provider = await mongoClient
+          .db()
+          .collection<{ name: string }>("users")
+          .findOne(
+            { _id: serviceDocument.providerId },
+            { projection: { name: 1 } },
+          );
+
+        service = {
+          id,
+          providerId: serviceDocument.providerId.toString(),
+          providerName: provider?.name ?? "Local provider",
+          title: serviceDocument.title,
+          description: serviceDocument.description,
+          category: serviceDocument.category,
+        };
+
+        const session = await auth();
+
+        if (session?.user) {
+          customerId = session.user.id;
+          userType = String(session.user.role);
+
+          bookingId = await findBookingId(
+            customerId,
+            service.providerId,
+            service.id,
+          );
+        }
+      }
     }
-
-    const serviceDocument = await mongoClient
-      .db()
-      .collection<ServiceDocument>("services")
-      .findOne({
-        _id: new ObjectId(id),
-        status: "active",
-      });
-
-    if (!serviceDocument) {
-      return <h1>404 - Service listing not found</h1>;
-    }
-
-    const provider = await mongoClient
-      .db()
-      .collection<{ name: string }>("users")
-      .findOne(
-        { _id: serviceDocument.providerId },
-        { projection: { name: 1 } },
-      );
-
-    service = {
-      id,
-      providerId: serviceDocument.providerId.toString(),
-      providerName: provider?.name ?? "Local provider",
-      title: serviceDocument.title,
-      description: serviceDocument.description,
-      category: serviceDocument.category,
-    };
-
-    const session = await auth();
-    if (session?.user) {
-      customerId = session.user.id;
-      userType = String(session.user.role);
-      bookingId = await findBookingId(customerId, service.providerId, service.id);
-    }
-
   } catch (error) {
     console.error("Failed to load service details:", error);
+    loadError = true;
+  }
+
+  if (loadError) {
     return <p>An unexpected error occurred while loading the service.</p>;
+  }
+
+  if (notFoundError || !service) {
+    return <h1>404 - Service listing not found</h1>;
   }
 
   return (
@@ -91,9 +106,8 @@ export async function ServiceDetail({ id }: MeetingDetailProps) {
               <h3 className="mt-5 text-lg font-semibold text-slate-900">
                 Service Provider
               </h3>
-              <p className="mt-2 text-slate-700">
-                {service.providerName}
-              </p>
+
+              <p className="mt-2 text-slate-700">{service.providerName}</p>
             </div>
           </section>
 
@@ -105,9 +119,7 @@ export async function ServiceDetail({ id }: MeetingDetailProps) {
                   providerId={service.providerId}
                   serviceId={service.id}
                   bookingId={
-                    bookingId && bookingId !== "undefined"
-                      ? bookingId
-                      : null
+                    bookingId && bookingId !== "undefined" ? bookingId : null
                   }
                 />
 
@@ -129,7 +141,3 @@ export async function ServiceDetail({ id }: MeetingDetailProps) {
     </div>
   );
 }
-
-
-
-

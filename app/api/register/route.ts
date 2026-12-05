@@ -10,11 +10,17 @@ export async function POST(request: Request) {
   try {
     input = await request.json();
   } catch {
-    return Response.json({ error: "Please submit valid account details." }, { status: 400 });
+    return Response.json(
+      { error: "Please submit valid account details." },
+      { status: 400 },
+    );
   }
 
   if (typeof input !== "object" || input === null) {
-    return Response.json({ error: "Please submit valid account details." }, { status: 400 });
+    return Response.json(
+      { error: "Please submit valid account details." },
+      { status: 400 },
+    );
   }
 
   const { name, email, password, role } = input as Record<string, unknown>;
@@ -31,7 +37,10 @@ export async function POST(request: Request) {
   }
 
   if (typeof email !== "string" || !emailPattern.test(email.trim())) {
-    return Response.json({ error: "Enter a valid email address." }, { status: 400 });
+    return Response.json(
+      { error: "Enter a valid email address." },
+      { status: 400 },
+    );
   }
 
   if (

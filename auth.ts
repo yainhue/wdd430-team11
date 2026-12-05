@@ -57,7 +57,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
       if (trigger === "update" && token.sub) {
         if (!ObjectId.isValid(token.sub)) {
-          throw new Error("The authenticated session has an invalid account identifier.");
+          throw new Error(
+            "The authenticated session has an invalid account identifier.",
+          );
         }
 
         const account = await mongoClient
@@ -92,7 +94,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         !token.sub ||
         (token.role !== "customer" && token.role !== "provider")
       ) {
-        throw new Error("The authenticated session is missing valid account details.");
+        throw new Error(
+          "The authenticated session is missing valid account details.",
+        );
       }
 
       session.user.id = token.sub;
