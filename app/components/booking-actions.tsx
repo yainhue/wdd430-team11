@@ -39,6 +39,9 @@ function CreateBookingForm({
     { error: null },
   );
 
+  console.log(state);
+  console.log(state.error);
+
   return (
     <form action={formAction} className="flex flex-col gap-3">
       {state.error && (
