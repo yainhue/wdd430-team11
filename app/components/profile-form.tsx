@@ -48,7 +48,9 @@ export function ProfileForm({
       try {
         await update();
       } catch {
-        setMessage("Your profile was saved, but your session could not be refreshed. Please sign in again.");
+        setMessage(
+          "Your profile was saved, but your session could not be refreshed. Please sign in again.",
+        );
       }
     } catch {
       setMessage("We couldn't connect. Please try again in a moment.");

@@ -29,10 +29,13 @@ export async function DELETE(
   }
 
   try {
-    const result = await mongoClient.db().collection("bookings").deleteOne({
-      _id: new ObjectId(id),
-      customerId: new ObjectId(session.user.id),
-    });
+    const result = await mongoClient
+      .db()
+      .collection("bookings")
+      .deleteOne({
+        _id: new ObjectId(id),
+        customerId: new ObjectId(session.user.id),
+      });
 
     if (result.deletedCount === 0) {
       return Response.json({ error: "Booking not found." }, { status: 404 });

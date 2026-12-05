@@ -13,8 +13,8 @@ export default function ServicesPage() {
           Find help in your community
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
-          Browse services offered by local providers. Search by service, category,
-          or provider name.
+          Browse services offered by local providers. Search by service,
+          category, or provider name.
         </p>
         <ServicesBrowser />
       </main>

@@ -18,7 +18,6 @@ type UserDocument = {
   createdAt: Date;
 };
 
-
 type BookingActionState = {
   error: string | null;
 };
@@ -59,7 +58,8 @@ export async function createBooking(
 
     if (!response.ok) {
       return {
-        error: result.error ?? "We couldn't create your booking. Please try again.",
+        error:
+          result.error ?? "We couldn't create your booking. Please try again.",
       };
     }
 
@@ -79,7 +79,8 @@ export async function createBooking(
     console.error("Booking failed:", error);
 
     return {
-      error: "Something went wrong while creating your booking. Please try again.",
+      error:
+        "Something went wrong while creating your booking. Please try again.",
     };
   }
 }
@@ -120,7 +121,8 @@ export async function cancelBooking(
 
     if (!response.ok) {
       return {
-        error: result.error ?? "We couldn't cancel your booking. Please try again.",
+        error:
+          result.error ?? "We couldn't cancel your booking. Please try again.",
       };
     }
 
@@ -140,7 +142,8 @@ export async function cancelBooking(
     console.error("Booking cancellation failed:", error);
 
     return {
-      error: "Something went wrong while cancelling your booking. Please try again.",
+      error:
+        "Something went wrong while cancelling your booking. Please try again.",
     };
   }
 }
@@ -176,4 +179,3 @@ export async function getUserById(userId: string) {
 // export async function getUserById(userId: string) {
 //     return undefined;
 // }
-

@@ -1,4 +1,3 @@
-
 import { auth } from "@/auth";
 import { ListingsManager } from "@/app/components/listings-manager";
 import { BookingsManager } from "@/app/components/bookings-manager";
@@ -98,4 +97,3 @@ async function DashboardContent(dashboardView: DashboardContentProps) {
     </>
   );
 }
-

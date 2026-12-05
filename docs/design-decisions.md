@@ -8,14 +8,14 @@ The design focuses on simplicity, accessibility, trust, and ease of navigation.
 
 ## 2. Color Palette
 
-| Color | Hex Code | Purpose |
-|---|---|---|
-| Primary Navy | #0B2F80 | Main branding and prominent sections |
-| Secondary Blue | #123984 | Headings and brand elements |
-| Orange | #C2410C | Buttons and calls to action |
-| Light Background | #F8F9FC | Page background |
-| Main Text | #17264A | Primary text |
-| White | #FFFFFF | Cards and form backgrounds |
+| Color            | Hex Code | Purpose                              |
+| ---------------- | -------- | ------------------------------------ |
+| Primary Navy     | #0B2F80  | Main branding and prominent sections |
+| Secondary Blue   | #123984  | Headings and brand elements          |
+| Orange           | #C2410C  | Buttons and calls to action          |
+| Light Background | #F8F9FC  | Page background                      |
+| Main Text        | #17264A  | Primary text                         |
+| White            | #FFFFFF  | Cards and form backgrounds           |
 
 ## 3. Typography
 

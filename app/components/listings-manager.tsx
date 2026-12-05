@@ -144,7 +144,10 @@ export function ListingsManager() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           <div>
-            <label htmlFor="service-title" className="mb-2 block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="service-title"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
               Title
             </label>
             <input
@@ -153,13 +156,18 @@ export function ListingsManager() {
               minLength={3}
               maxLength={100}
               value={form.title}
-              onChange={(event) => setForm({ ...form, title: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, title: event.target.value })
+              }
               placeholder="e.g. Home cleaning"
               className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#d95a00] focus:ring-4 focus:ring-[#d95a00]/10"
             />
           </div>
           <div>
-            <label htmlFor="service-category" className="mb-2 block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="service-category"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
               Category
             </label>
             <input
@@ -168,13 +176,18 @@ export function ListingsManager() {
               minLength={2}
               maxLength={50}
               value={form.category}
-              onChange={(event) => setForm({ ...form, category: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, category: event.target.value })
+              }
               placeholder="e.g. Cleaning"
               className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#d95a00] focus:ring-4 focus:ring-[#d95a00]/10"
             />
           </div>
           <div>
-            <label htmlFor="service-description" className="mb-2 block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="service-description"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
               Description
             </label>
             <textarea
@@ -184,13 +197,18 @@ export function ListingsManager() {
               maxLength={2000}
               rows={5}
               value={form.description}
-              onChange={(event) => setForm({ ...form, description: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, description: event.target.value })
+              }
               placeholder="Describe the service you provide"
               className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#d95a00] focus:ring-4 focus:ring-[#d95a00]/10"
             />
           </div>
           {message && (
-            <p role="status" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-900">
+            <p
+              role="status"
+              className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-900"
+            >
               {message}
             </p>
           )}
@@ -200,7 +218,11 @@ export function ListingsManager() {
               disabled={isSubmitting}
               className="rounded-xl bg-[#c2410c] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#9a3412] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSubmitting ? "Saving…" : editingId ? "Save changes" : "Publish listing"}
+              {isSubmitting
+                ? "Saving…"
+                : editingId
+                  ? "Save changes"
+                  : "Publish listing"}
             </button>
             {editingId && (
               <button
@@ -229,11 +251,16 @@ export function ListingsManager() {
         ) : (
           <ul className="mt-5 space-y-4">
             {services.map((service) => (
-              <li key={service.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <li
+                key={service.id}
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              >
                 <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#123984]">
                   {service.category}
                 </span>
-                <h3 className="mt-3 text-lg font-semibold text-slate-900">{service.title}</h3>
+                <h3 className="mt-3 text-lg font-semibold text-slate-900">
+                  {service.title}
+                </h3>
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
                   {service.description}
                 </p>

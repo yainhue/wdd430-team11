@@ -22,13 +22,22 @@ export async function GET(request: Request) {
   if (mine) {
     const session = await auth();
     if (!session?.user) {
-      return Response.json({ error: "Please sign in to view your listings." }, { status: 401 });
+      return Response.json(
+        { error: "Please sign in to view your listings." },
+        { status: 401 },
+      );
     }
     if (session.user.role !== "provider") {
-      return Response.json({ error: "Only providers can manage service listings." }, { status: 403 });
+      return Response.json(
+        { error: "Only providers can manage service listings." },
+        { status: 403 },
+      );
     }
     if (!ObjectId.isValid(session.user.id)) {
-      return Response.json({ error: "Your session is invalid. Please sign in again." }, { status: 401 });
+      return Response.json(
+        { error: "Your session is invalid. Please sign in again." },
+        { status: 401 },
+      );
     }
     providerId = new ObjectId(session.user.id);
   }
@@ -44,16 +53,14 @@ export async function GET(request: Request) {
       .sort({ createdAt: -1 })
       .limit(100)
       .toArray();
-    const providerIds = [...new Set(services.map((service) => service.providerId.toString()))]
-      .map((id) => new ObjectId(id));
+    const providerIds = [
+      ...new Set(services.map((service) => service.providerId.toString())),
+    ].map((id) => new ObjectId(id));
     const providers = providerIds.length
       ? await mongoClient
           .db()
           .collection<{ name: string }>("users")
-          .find(
-            { _id: { $in: providerIds } },
-            { projection: { name: 1 } },
-          )
+          .find({ _id: { $in: providerIds } }, { projection: { name: 1 } })
           .toArray()
       : [];
     const providerNames = new Map(
@@ -64,7 +71,8 @@ export async function GET(request: Request) {
       services: services.map((service) => ({
         id: service._id.toString(),
         providerId: service.providerId.toString(),
-        providerName: providerNames.get(service.providerId.toString()) ?? "Local provider",
+        providerName:
+          providerNames.get(service.providerId.toString()) ?? "Local provider",
         title: service.title,
         description: service.description,
         category: service.category,
@@ -84,20 +92,32 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user) {
-    return Response.json({ error: "Please sign in to create a listing." }, { status: 401 });
+    return Response.json(
+      { error: "Please sign in to create a listing." },
+      { status: 401 },
+    );
   }
   if (session.user.role !== "provider") {
-    return Response.json({ error: "Only providers can create service listings." }, { status: 403 });
+    return Response.json(
+      { error: "Only providers can create service listings." },
+      { status: 403 },
+    );
   }
   if (!ObjectId.isValid(session.user.id)) {
-    return Response.json({ error: "Your session is invalid. Please sign in again." }, { status: 401 });
+    return Response.json(
+      { error: "Your session is invalid. Please sign in again." },
+      { status: 401 },
+    );
   }
 
   let input: unknown;
   try {
     input = await request.json();
   } catch {
-    return Response.json({ error: "Please submit valid service details." }, { status: 400 });
+    return Response.json(
+      { error: "Please submit valid service details." },
+      { status: 400 },
+    );
   }
 
   const service = parseServiceInput(input);

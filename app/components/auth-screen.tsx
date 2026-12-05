@@ -21,7 +21,9 @@ export function AuthScreen() {
     setIsSubmitting(true);
 
     const formData = new FormData(event.currentTarget);
-    const email = String(formData.get("email") ?? "").trim().toLowerCase();
+    const email = String(formData.get("email") ?? "")
+      .trim()
+      .toLowerCase();
     const password = String(formData.get("password") ?? "");
 
     try {
@@ -71,7 +73,9 @@ export function AuthScreen() {
   if (status === "loading") {
     return (
       <main className="flex min-h-screen items-center justify-center px-6">
-        <p className="text-sm text-slate-500">Loading your SkillLink account…</p>
+        <p className="text-sm text-slate-500">
+          Loading your SkillLink account…
+        </p>
       </main>
     );
   }
@@ -101,11 +105,12 @@ export function AuthScreen() {
             </svg>
           </div>
           <h1 className="mt-6 text-3xl font-semibold tracking-tight text-slate-900">
-            Welcome to SkillLink{session.user.name ? `, ${session.user.name}` : ""}
+            Welcome to SkillLink
+            {session.user.name ? `, ${session.user.name}` : ""}
           </h1>
           <p className="mt-3 text-slate-600">
-            You’re signed in as a {roleLabel}. Your local services journey starts
-            here.
+            You’re signed in as a {roleLabel}. Your local services journey
+            starts here.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
@@ -277,7 +282,9 @@ export function AuthScreen() {
                     }
                     className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#d95a00] focus:ring-4 focus:ring-[#d95a00]/10"
                   >
-                    <option value="customer">Customer — I need a service</option>
+                    <option value="customer">
+                      Customer — I need a service
+                    </option>
                     <option value="provider">
                       Service provider — I offer services
                     </option>
@@ -315,12 +322,16 @@ export function AuthScreen() {
                 id="password"
                 name="password"
                 type="password"
-                autoComplete={isRegistering ? "new-password" : "current-password"}
+                autoComplete={
+                  isRegistering ? "new-password" : "current-password"
+                }
                 minLength={isRegistering ? 8 : undefined}
                 maxLength={128}
                 required
                 placeholder={
-                  isRegistering ? "At least 8 characters" : "Enter your password"
+                  isRegistering
+                    ? "At least 8 characters"
+                    : "Enter your password"
                 }
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#d95a00] focus:ring-4 focus:ring-[#d95a00]/10"
               />
